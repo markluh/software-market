@@ -24,7 +24,7 @@ def checkout():
     total = sum(item.software.price for item in cart_items)
 
     # Check if user has enough balance for wallet payment
-    if payment_method == 'wallet':
+    if payment_method == 'SoftMarket Wallet':
         if user.wallet_balance < total:
             return jsonify({'error': 'Insufficient wallet balance'}), 400
         user.wallet_balance -= total

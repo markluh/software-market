@@ -105,3 +105,46 @@ def get_wallet():
         'balance': user.wallet_balance,
         'transactions': transaction_schema.dump(transactions)
     })
+
+@users_bp.route('/wallet/deposit', methods=['POST', 'OPTIONS'])
+@jwt_required()
+def deposit():
+    if request.method == 'OPTIONS':
+        return jsonify({}), 200
+    current_user_id = get_jwt_identity()
+    user = User.query.get_or_404(current_user_id)
+    data = request.get_json() or {}
+    amount = data.get('amount')
+
+    if not amount or amount <= 0:
+        return jsonify({'error': 'Valid amount is required'}), 400
+
+    user.wallet_balance += amount
+    transaction = Transaction(user_id=current_user_id, amount=amount, type='deposit', description='Deposit to wallet')
+    db.session.add(transaction)
+    db.session.commit()
+
+    return jsonify({'message': 'Deposit successful', 'balance': user.wallet_balance})
+
+@users_bp.route('/wallet/withdraw', methods=['POST', 'OPTIONS'])
+@jwt_required()
+def withdraw():
+    if request.method == 'OPTIONS':
+        return jsonify({}), 200
+    current_user_id = get_jwt_identity()
+    user = User.query.get_or_404(current_user_id)
+    data = request.get_json() or {}
+    amount = data.get('amount')
+
+    if not amount or amount <= 0:
+        return jsonify({'error': 'Valid amount is required'}), 400
+
+    if user.wallet_balance < amount:
+        return jsonify({'error': 'Insufficient balance'}), 400
+
+    user.wallet_balance -= amount
+    transaction = Transaction(user_id=current_user_id, amount=-amount, type='withdraw', description='Withdrawal from wallet')
+    db.session.add(transaction)
+    db.session.commit()
+
+    return jsonify({'message': 'Withdrawal successful', 'balance': user.wallet_balance})
