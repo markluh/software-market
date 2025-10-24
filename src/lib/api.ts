@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Software, User, CartItem, Wallet } from '@/types';
+import { Software, User, CartItem, Wallet, Transaction, NewsArticle } from '../types';
 
 const API_BASE_URL = 'http://localhost:5000/api';
 
@@ -10,10 +10,10 @@ const api = axios.create({
   },
 });
 
-// Add JWT token to requests if available
-api.interceptors.request.use((config) => {
+// Add JWT token to requests if available (skip for auth endpoints)
+api.interceptors.request.use((config: any) => {
   const token = localStorage.getItem('access_token');
-  if (token) {
+  if (token && !config.url?.includes('/auth/')) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -34,15 +34,15 @@ export const authAPI = {
 // Software API
 export const softwareAPI = {
   getAll: async (params?: { page?: number; per_page?: number; category?: string; search?: string }) => {
-    const response = await api.get('/software', { params });
+    const response = await api.get('/software/', { params });
     return response.data;
   },
   getById: async (id: number) => {
-    const response = await api.get(`/software/${id}`);
+    const response = await api.get(`/software/${id}/`);
     return response.data;
   },
   create: async (data: { name: string; description: string; price: number; category: string; imageUrl: string; keywords?: string }) => {
-    const response = await api.post('/software', data);
+    const response = await api.post('/software/', data);
     return response.data;
   },
 };
@@ -58,7 +58,7 @@ export const userAPI = {
     return response.data;
   },
   updateProfile: async (data: Partial<User>) => {
-    const response = await api.put('/users/profile', data);
+    const response = await api.put('/users/profile/', data);
     return response.data;
   },
   getCart: async () => {
@@ -78,7 +78,7 @@ export const userAPI = {
 // Checkout API
 export const checkoutAPI = {
   checkout: async (paymentMethod: string) => {
-    const response = await api.post('/checkout', { paymentMethod });
+    const response = await api.post('/checkout/', { paymentMethod });
     return response.data;
   },
 };
@@ -86,7 +86,7 @@ export const checkoutAPI = {
 // AI API
 export const aiAPI = {
   generateDescription: async (softwareName: string, keywords: string) => {
-    const response = await api.post('/ai/generate-description', { softwareName, keywords });
+    const response = await api.post('/ai/generate-description/', { softwareName, keywords });
     return response.data;
   },
 };
@@ -106,7 +106,7 @@ export const newsAPI = {
 // Wallet API (assuming backend has these endpoints)
 export const walletAPI = {
   getWallet: async () => {
-    const response = await api.get('/users/wallet');
+    const response = await api.get('/users/wallet/');
     return response.data;
   },
   // Add other wallet-related endpoints as needed
