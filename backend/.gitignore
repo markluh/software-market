@@ -1,0 +1,11 @@
+TODO.md
+.env
+env
+.env.local
+.env.*.local
+venv/
+venv/bin/activate
+__pycache__/
+*.pyc
+.idea/
+.vscode/

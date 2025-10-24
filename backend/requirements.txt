@@ -1,0 +1,11 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-Cors
+Flask-JWT-Extended
+Flask-Marshmallow
+python-dotenv
+requests
+google-generativeai
+Werkzeug
+marshmallow-sqlalchemy
