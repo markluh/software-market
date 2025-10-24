@@ -15,6 +15,7 @@ interface AppContextType {
   clearCart: () => void;
   loadUserData: () => Promise<void>;
   loadCart: () => Promise<void>;
+  updateUser: (updatedUser: User) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -84,6 +85,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     }
   };
 
+  const updateUser = (updatedUser: User) => {
+    setUser(updatedUser);
+  };
+
   const loadCart = async () => {
     try {
       const response = await userAPI.getCart();
@@ -134,6 +139,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     clearCart,
     loadUserData,
     loadCart,
+    updateUser,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

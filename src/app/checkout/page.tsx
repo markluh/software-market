@@ -28,7 +28,7 @@ const WalletIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
 );
 
 export default function Checkout() {
-  const { user, cart, clearCart } = useApp();
+  const { user, cart, clearCart, loadUserData } = useApp();
   const router = useRouter();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('credit-card');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -67,6 +67,8 @@ export default function Checkout() {
 
       await checkoutAPI.checkout(method);
       clearCart();
+      // Reload user data to update wallet balance
+      await loadUserData();
       router.push('/profile'); // Redirect to profile to see purchases
     } catch (error) {
       console.error('Checkout failed:', error);
@@ -102,7 +104,7 @@ export default function Checkout() {
         return (
             <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
                 <p className="font-semibold text-blue-800 dark:text-blue-300">SoftMarket Wallet Balance</p>
-                <p className="text-2xl font-bold text-blue-900 dark:text-blue-200">$5,000.00</p>
+                <p className="text-2xl font-bold text-blue-900 dark:text-blue-200">${user?.wallet_balance?.toFixed(2) || '0.00'}</p>
             </div>
         );
       default:
@@ -111,24 +113,24 @@ export default function Checkout() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-4 md:py-8">
       <div className="max-w-6xl mx-auto">
-        <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white mb-8">Checkout</h2>
-        <form onSubmit={handlePurchase} className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
+        <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white mb-6 md:mb-8">Checkout</h2>
+        <form onSubmit={handlePurchase} className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 items-start">
           {/* Payment Details Column */}
-          <div className="lg:col-span-2 bg-white dark:bg-gray-900 p-6 sm:p-8 rounded-lg shadow-xl space-y-6">
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">Payment Method</h3>
+          <div className="lg:col-span-2 bg-white dark:bg-gray-900 p-4 md:p-6 lg:p-8 rounded-lg shadow-xl space-y-4 md:space-y-6">
+            <h3 className="text-lg md:text-xl font-bold text-gray-900 dark:text-white">Payment Method</h3>
             <div className="space-y-4">
               {/* Payment Options */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <button type="button" onClick={() => setPaymentMethod('credit-card')} className={`flex items-center space-x-3 p-4 border rounded-lg transition-colors ${paymentMethod === 'credit-card' ? 'border-blue-500 ring-2 ring-blue-500' : 'border-gray-300 dark:border-gray-600'}`}>
-                  <CreditCardIcon /> <span>Credit Card</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+                <button type="button" onClick={() => setPaymentMethod('credit-card')} className={`flex items-center justify-center space-x-2 md:space-x-3 p-3 md:p-4 border rounded-lg transition-colors text-sm md:text-base ${paymentMethod === 'credit-card' ? 'border-blue-500 ring-2 ring-blue-500' : 'border-gray-300 dark:border-gray-600'}`}>
+                  <CreditCardIcon className="h-5 w-5 md:h-6 md:w-6" /> <span>Credit Card</span>
                 </button>
-                <button type="button" onClick={() => setPaymentMethod('paypal')} className={`flex items-center space-x-3 p-4 border rounded-lg transition-colors ${paymentMethod === 'paypal' ? 'border-blue-500 ring-2 ring-blue-500' : 'border-gray-300 dark:border-gray-600'}`}>
-                  <PayPalIcon /> <span>PayPal</span>
+                <button type="button" onClick={() => setPaymentMethod('paypal')} className={`flex items-center justify-center space-x-2 md:space-x-3 p-3 md:p-4 border rounded-lg transition-colors text-sm md:text-base ${paymentMethod === 'paypal' ? 'border-blue-500 ring-2 ring-blue-500' : 'border-gray-300 dark:border-gray-600'}`}>
+                  <PayPalIcon className="h-5 w-5 md:h-6 md:w-6" /> <span>PayPal</span>
                 </button>
-                 <button type="button" onClick={() => setPaymentMethod('wallet')} className={`flex items-center space-x-3 p-4 border rounded-lg transition-colors ${paymentMethod === 'wallet' ? 'border-blue-500 ring-2 ring-blue-500' : 'border-gray-300 dark:border-gray-600'}`}>
-                  <WalletIcon /> <span>Wallet</span>
+                 <button type="button" onClick={() => setPaymentMethod('wallet')} className={`flex items-center justify-center space-x-2 md:space-x-3 p-3 md:p-4 border rounded-lg transition-colors text-sm md:text-base ${paymentMethod === 'wallet' ? 'border-blue-500 ring-2 ring-blue-500' : 'border-gray-300 dark:border-gray-600'}`}>
+                  <WalletIcon className="h-5 w-5 md:h-6 md:w-6" /> <span>Wallet</span>
                 </button>
               </div>
               {/* Payment Form */}
@@ -140,26 +142,26 @@ export default function Checkout() {
 
           {/* Order Summary Column */}
           <div className="lg:col-span-1 bg-white dark:bg-gray-900 rounded-lg shadow-xl">
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700">Order Summary</h3>
-            <div className="p-4 sm:p-6 space-y-4">
+            <h3 className="text-lg md:text-xl font-bold text-gray-900 dark:text-white p-4 md:p-6 border-b border-gray-200 dark:border-gray-700">Order Summary</h3>
+            <div className="p-4 md:p-6 space-y-4">
               <ul className="space-y-3">
                 {cart.map(item => (
                   <li key={item.id} className="flex justify-between items-start">
-                    <span className="text-gray-700 dark:text-gray-300 text-sm sm:text-base">{item.name}</span>
-                    <span className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">${item.price.toFixed(2)}</span>
+                    <span className="text-gray-700 dark:text-gray-300 text-sm md:text-base">{item.name}</span>
+                    <span className="font-semibold text-gray-900 dark:text-white text-sm md:text-base">${item.price.toFixed(2)}</span>
                   </li>
                 ))}
               </ul>
-              <div className="border-t border-gray-200 dark:border-gray-700 pt-4 flex justify-between text-lg sm:text-xl font-bold text-gray-900 dark:text-white">
+              <div className="border-t border-gray-200 dark:border-gray-700 pt-4 flex justify-between text-base md:text-lg lg:text-xl font-bold text-gray-900 dark:text-white">
                 <span>Total</span>
                 <span>${totalPrice.toFixed(2)}</span>
               </div>
             </div>
-             <div className="p-4 sm:p-6 bg-gray-50 dark:bg-gray-800/50 rounded-b-lg space-y-4">
-              <Button type="submit" variant="success" className="w-full" isLoading={isProcessing}>
+             <div className="p-4 md:p-6 bg-gray-50 dark:bg-gray-800/50 rounded-b-lg space-y-3 md:space-y-4">
+              <Button type="submit" variant="success" className="w-full text-sm md:text-base" isLoading={isProcessing}>
                 {isProcessing ? 'Processing...' : `Confirm Purchase - $${totalPrice.toFixed(2)}`}
               </Button>
-              <Button type="button" variant="secondary" onClick={() => router.push('/cart')} className="w-full">
+              <Button type="button" variant="secondary" onClick={() => router.push('/cart')} className="w-full text-sm md:text-base">
                 Back to Cart
               </Button>
             </div>

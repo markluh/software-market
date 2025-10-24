@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Software, View } from '../types';
+import { Software, View, User } from '../types';
 import Button from './Button';
 
 interface CheckoutPageProps {
   cartItems: Software[];
   onConfirmPurchase: (paymentMethod: string) => void;
   setView: (view: View) => void;
+  user: User | null;
 }
 
 type PaymentMethod = 'credit-card' | 'paypal' | 'wallet';
@@ -29,7 +30,7 @@ const WalletIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
 );
 
 
-const CheckoutPage: React.FC<CheckoutPageProps> = ({ cartItems, onConfirmPurchase, setView }) => {
+const CheckoutPage: React.FC<CheckoutPageProps> = ({ cartItems, onConfirmPurchase, setView, user }) => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('credit-card');
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -74,7 +75,7 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ cartItems, onConfirmPurchas
         return (
             <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
                 <p className="font-semibold text-blue-800 dark:text-blue-300">SoftMarket Wallet Balance</p>
-                <p className="text-2xl font-bold text-blue-900 dark:text-blue-200">$5,000.00</p>
+                <p className="text-2xl font-bold text-blue-900 dark:text-blue-200">${user?.wallet_balance?.toFixed(2) || '0.00'}</p>
             </div>
         );
       default:

@@ -21,6 +21,7 @@ export interface User {
   password?: string;
   listings: number[];
   cart_items?: Software[];
+  wallet_balance?: number;
 }
 
 export interface CartItem {

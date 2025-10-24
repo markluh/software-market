@@ -106,10 +106,17 @@ export const newsAPI = {
 // Wallet API (assuming backend has these endpoints)
 export const walletAPI = {
   getWallet: async () => {
-    const response = await api.get('/users/wallet/');
+    const response = await api.get('/users/wallet');
     return response.data;
   },
-  // Add other wallet-related endpoints as needed
+  deposit: async (amount: number) => {
+    const response = await api.post('/users/wallet/deposit', { amount });
+    return response.data;
+  },
+  withdraw: async (amount: number) => {
+    const response = await api.post('/users/wallet/withdraw', { amount });
+    return response.data;
+  },
 };
 
 export default api;
